@@ -20,7 +20,7 @@ export async function buildReport(spotId: string): Promise<ReportPayload> {
   const spot = getSpotById(spotId);
   if (!spot) throw new Error("Unknown spot");
 
-  const cacheKey = `report:${spotId}`;
+  const cacheKey = `report:v2:${spotId}`;
   const cached = readCache<ReportPayload>(cacheKey);
   if (cached) return cached;
 

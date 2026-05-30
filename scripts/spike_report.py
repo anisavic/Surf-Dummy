@@ -93,6 +93,7 @@ def build_summary() -> dict:
                 "latitude": lat,
                 "longitude": lon,
                 "hourly": "wave_height,wave_period,wave_direction",
+                "length_unit": "imperial",
                 "timezone": "auto",
                 "forecast_days": 2,
             }
@@ -105,6 +106,7 @@ def build_summary() -> dict:
                 "latitude": lat,
                 "longitude": lon,
                 "hourly": "wind_speed_10m,wind_direction_10m",
+                "wind_speed_unit": "kn",
                 "timezone": "auto",
                 "forecast_days": 2,
             }
@@ -130,10 +132,10 @@ def build_summary() -> dict:
         "spot": SPOT,
         "current": {
             "time": times[start],
-            "wave_height_m": marine["hourly"]["wave_height"][start],
+            "wave_height_ft": marine["hourly"]["wave_height"][start],
             "wave_period_s": marine["hourly"]["wave_period"][start],
             "wave_direction_deg": marine["hourly"]["wave_direction"][start],
-            "wind_speed_kmh": weather["hourly"]["wind_speed_10m"][start],
+            "wind_speed_kn": weather["hourly"]["wind_speed_10m"][start],
             "wind_direction_deg": weather["hourly"]["wind_direction_10m"][start],
         },
         "next_18_hours": [],
@@ -142,9 +144,9 @@ def build_summary() -> dict:
         trimmed["next_18_hours"].append(
             {
                 "time": times[i],
-                "wave_height_m": marine["hourly"]["wave_height"][i],
+                "wave_height_ft": marine["hourly"]["wave_height"][i],
                 "wave_period_s": marine["hourly"]["wave_period"][i],
-                "wind_speed_kmh": weather["hourly"]["wind_speed_10m"][i],
+                "wind_speed_kn": weather["hourly"]["wind_speed_10m"][i],
             }
         )
     return trimmed

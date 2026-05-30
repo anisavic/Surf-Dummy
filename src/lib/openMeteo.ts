@@ -14,8 +14,8 @@ export type ForecastSummary = {
   next24Hours: ForecastHour[];
   roughTrend: "better" | "worse" | "mixed";
   rawSnippet: {
-    waveHeightRangeM: [number, number];
-    windSpeedRangeKmh: [number, number];
+    waveHeightRangeFt: [number, number];
+    windSpeedRangeKn: [number, number];
     avgWavePeriodS: number;
   };
 };
@@ -28,6 +28,9 @@ type OpenMeteoMarineResponse = {
     wave_period: number[];
     wave_direction: number[];
   };
+  hourly_units?: {
+    wave_height?: string;
+  };
 };
 
 type OpenMeteoWeatherResponse = {
@@ -35,6 +38,9 @@ type OpenMeteoWeatherResponse = {
     time: string[];
     wind_speed_10m: number[];
     wind_direction_10m: number[];
+  };
+  hourly_units?: {
+    wind_speed_10m?: string;
   };
 };
 
@@ -77,12 +83,14 @@ export async function fetchForecastSummary(lat: number, lon: number): Promise<Fo
     "https://marine-api.open-meteo.com/v1/marine" +
     `?latitude=${lat}&longitude=${lon}` +
     "&hourly=wave_height,wave_period,wave_direction" +
+    "&length_unit=imperial" +
     "&timezone=auto&forecast_days=2";
 
   const weatherUrl =
     "https://api.open-meteo.com/v1/forecast" +
     `?latitude=${lat}&longitude=${lon}` +
     "&hourly=wind_speed_10m,wind_direction_10m" +
+    "&wind_speed_unit=kn" +
     "&timezone=auto&forecast_days=2";
 
   const [marineRes, weatherRes] = await Promise.all([fetch(marineUrl), fetch(weatherUrl)]);
@@ -96,6 +104,17 @@ export async function fetchForecastSummary(lat: number, lon: number): Promise<Fo
 
   const marineData = (await marineRes.json()) as OpenMeteoMarineResponse;
   const weatherData = (await weatherRes.json()) as OpenMeteoWeatherResponse;
+
+  if (process.env.NODE_ENV === "development") {
+    const waveUnit = marineData.hourly_units?.wave_height;
+    const windUnit = weatherData.hourly_units?.wind_speed_10m;
+    if (waveUnit && waveUnit !== "ft") {
+      console.warn(`[surf-dummy] Unexpected wave_height unit: ${waveUnit} (expected ft)`);
+    }
+    if (windUnit && windUnit !== "kn") {
+      console.warn(`[surf-dummy] Unexpected wind_speed_10m unit: ${windUnit} (expected kn)`);
+    }
+  }
 
   const weatherIndexByTime = new Map<string, number>();
   weatherData.hourly.time.forEach((time, index) => {
@@ -142,8 +161,8 @@ export async function fetchForecastSummary(lat: number, lon: number): Promise<Fo
     next24Hours,
     roughTrend,
     rawSnippet: {
-      waveHeightRangeM: [round(minHeight), round(maxHeight)],
-      windSpeedRangeKmh: [round(minWind), round(maxWind)],
+      waveHeightRangeFt: [round(minHeight), round(maxHeight)],
+      windSpeedRangeKn: [round(minWind), round(maxWind)],
       avgWavePeriodS: round(avgWavePeriod)
     }
   };

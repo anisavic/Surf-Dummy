@@ -15,8 +15,8 @@ type ApiResponse = {
       windDirection: number | null;
     };
     rawSnippet: {
-      waveHeightRangeM: [number, number];
-      windSpeedRangeKmh: [number, number];
+      waveHeightRangeFt: [number, number];
+      windSpeedRangeKn: [number, number];
       avgWavePeriodS: number;
     };
     roughTrend: "better" | "worse" | "mixed";
@@ -113,17 +113,17 @@ export default function HomePage(): React.JSX.Element {
               Data timestamp: {new Date(data.generatedAt).toLocaleString()}
             </p>
             <div className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-              <p>Current wave height: {formatNumber(data.forecast.currentHour.waveHeight, "m")}</p>
+              <p>Current wave height: {formatNumber(data.forecast.currentHour.waveHeight, "ft")}</p>
               <p>Current wave period: {formatNumber(data.forecast.currentHour.wavePeriod, "s")}</p>
-              <p>Current wind: {formatNumber(data.forecast.currentHour.windSpeed, "km/h")}</p>
+              <p>Current wind: {formatNumber(data.forecast.currentHour.windSpeed, "kn")}</p>
               <p>24h trend: {data.forecast.roughTrend}</p>
               <p>
-                Wave range (24h): {data.forecast.rawSnippet.waveHeightRangeM[0]}-
-                {data.forecast.rawSnippet.waveHeightRangeM[1]} m
+                Wave range (24h): {data.forecast.rawSnippet.waveHeightRangeFt[0]}-
+                {data.forecast.rawSnippet.waveHeightRangeFt[1]} ft
               </p>
               <p>
-                Wind range (24h): {data.forecast.rawSnippet.windSpeedRangeKmh[0]}-
-                {data.forecast.rawSnippet.windSpeedRangeKmh[1]} km/h
+                Wind range (24h): {data.forecast.rawSnippet.windSpeedRangeKn[0]}-
+                {data.forecast.rawSnippet.windSpeedRangeKn[1]} kn
               </p>
             </div>
           </section>

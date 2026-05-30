@@ -64,6 +64,7 @@ This prints:
 
 ## Notes
 
+- Forecast units: wave height in feet, wind in knots, wave period in seconds (via Open-Meteo API parameters).
 - Forecast values are model-based and not spot-perfect.
 - Keep provider/API keys server-side only.
 - Re-check weather provider terms before commercial launch.
